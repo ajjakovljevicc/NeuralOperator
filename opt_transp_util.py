@@ -51,5 +51,37 @@ def entropic_map(xp, y, g, eps):
     w = torch.softmax((g.unsqueeze(-2) - sq_cost(xp, y)) / eps, dim=-1)
     return (w @ y) 
 
+#Gaussian layer 
+def _spd_power(S, p):
+    lam, Q = torch.linalg.eigh(S)
+    return (Q * lam.clamp_min(1e-10).pow(p).unsqueeze(-2)) @ Q.transpose(-1, -2)
+
+
+def gaussian_ot_matrix(S1, S2):
+    S1h, S1ih = _spd_power(S1, 0.5), _spd_power(S1, -0.5)
+    M = S1h @ S2 @ S1h
+    M = 0.5 * (M + M.transpose(-1, -2))
+    return S1ih @ _spd_power(M, 0.5) @ S1ih
+
+
+def ledoit_wolf(xc):
+    #Ledoit-Wolf shrunk covariance of centred samples xc (B, n, d)
+    B, n, d = xc.shape
+    S = xc.transpose(-1, -2) @ xc / n
+    I = torch.eye(d, dtype=xc.dtype, device=xc.device)
+    mu = torch.diagonal(S, dim1=-2, dim2=-1).mean(-1)
+    delta = (S - mu[:, None, None] * I).pow(2).sum((-1, -2))
+    sq = xc.pow(2).sum(-1)
+    xSx = ((xc @ S) * xc).sum(-1)
+    beta = (sq.pow(2) - 2 * xSx + S.pow(2).sum((-1, -2))[:, None]).sum(-1) / n ** 2
+    rho = (torch.minimum(beta, delta) / delta).clamp(0, 1)
+    return (1 - rho)[:, None, None] * S + (rho * mu)[:, None, None] * I
+
+
+def gaussian_plugin_map(x, y):
+    #Classical baseline: fit Gaussians (Ledoit-Wolf) and use the closed-form map. Returns a function T(xq).
+    mx, my = x.mean(1, keepdim=True), y.mean(1, keepdim=True)
+    A = gaussian_ot_matrix(ledoit_wolf((x - mx).double()), ledoit_wolf((y - my).double())).float()
+    return lambda xq: my + (xq - mx) @ A
 
 
