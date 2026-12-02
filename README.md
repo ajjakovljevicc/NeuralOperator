@@ -2,14 +2,14 @@
 
 **Learning high-dimensional optimal transport maps in one forward pass.**
 
-Give the operator unpaired samples from two distributions in $`\mathbb{R}^{64}`$ and it returns their optimal transport map. The returned map can be evaluated at any point, including points it never saw. The map is the gradient of a convex function **by construction**, so every output is a valid Brenier map whatever the network's weights.
+Give the operator unpaired samples from two distributions in $`\mathbb{R}^{64}`$ and it returns their optimal transport map. The returned map can be evaluated at any point, including points it never saw. The map is the gradient of a convex function by construction, so every output is a valid Brenier map whatever the network's weights.
 
 On held-out 64-dimensional problems, scored against exact ground-truth maps:
 
-- **38% lower error** than the closed-form Gaussian (Bures) map, and **about a quarter of Sinkhorn's error**
-- **29% lower error** than the Gaussian map on a family of maps it **never saw in training**
-- **22× faster than Sinkhorn** at 4,096 samples per distribution, where its error is half the Gaussian map's and still falling
-- **Finds hidden structure on its own:** 44 of its 64 learned directions point mostly into the 8-dimensional subspace where the problems' non-linearity lives (random directions essentially never do)
+- 38% lower error than the closed-form Gaussian (Bures) map, and about a quarter of Sinkhorn's error
+- 29% lower error than the Gaussian map on a family of maps it never saw in training
+- 22× faster than Sinkhorn at 4,096 samples per distribution, where its error is half the Gaussian map's and still falling
+- 44 of its 64 learned directions point mostly into the 8-dimensional subspace where the problems' non-linearity lives (random directions essentially never do)
 
 ![Out-of-sample map error](fig_accuracy.png)
 
@@ -23,7 +23,7 @@ On held-out 64-dimensional problems, scored against exact ground-truth maps:
 - [Benchmark with exact answers](#benchmark-with-exact-answers)
 - [Design notes](#design-notes)
 - [Limitations and next steps](#limitations-and-next-steps)
-- [Repository layout](#repository-layout)
+- [Repo layout](#repository-layout)
 - [References](#references)
 
 ---
@@ -85,15 +85,15 @@ Every method receives the same unpaired samples (n = m = 512, d = 64), and each 
 Standard errors are ≤ 0.004, except EMD on the mixture row (0.013). Sinkhorn's blur ε was tuned separately for each row on separate validation problems.
 
 - **Training family:** the operator removes 38% of the Gaussian map's error.
-- **Unseen family:** it still removes 29%, so it learned *where* the non-linearity lives rather than one map shape.
+- **Unseen family:** it still removes 29%, so it learned where the non-linearity lives rather than one map shape.
 - **Affine problems:** it matches the Gaussian map and doesn't invent structure that isn't there.
-- **No shared structure:** it is slightly *worse* than the Gaussian map (0.151 vs 0.140). Learning only pays off when problems share structure; see [Design notes](#design-notes).
+- **No shared structure:** it is slightly worse than the Gaussian map (0.151 vs 0.140). Learning only pays off when problems share structure; see [Design notes](#design-notes).
 
 ![Error vs sample size, and wall time](fig_scaling.png)
 
-**More data helps, beyond the training sizes.** The operator was trained only on n ≤ 512, yet its error keeps falling: 0.076 at 512, 0.062 at 1,024 and 0.051 at 4,096, half the Gaussian map's 0.102.
+The operator was trained only on n ≤ 512, yet its error keeps falling: 0.076 at 512, 0.062 at 1,024 and 0.051 at 4,096, half the Gaussian map's 0.102.
 
-**Speed.** Wall time from raw samples to map values at 1,024 query points (CPU, 2 threads):
+Speed: Wall time from raw samples to map values at 1,024 query points (CPU, 2 threads):
 
 | n = m | This operator | Gaussian map | Sinkhorn (ε = 2) | Exact EMD |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ Standard errors are ≤ 0.004, except EMD on the mixture row (0.013). Sinkhorn's
 
 ---
 
-## How it works
+## Meat & potatoes 
 
 In a normalised frame (both clouds centred and divided by one common scale), the network outputs a convex potential
 
@@ -118,7 +118,7 @@ In a normalised frame (both clouds centred and divided by one common scale), the
 \varphi(u) = \tfrac12\, u^\top Q\, u \;+\; \sum_{r=1}^{64} \frac{\alpha_r}{k_r}\,\mathrm{softplus}\big(k_r \langle w_r, u\rangle + c_r\big), \qquad Q = \mathrm{PSD}\Big(A + \sum_r \lambda_r w_r w_r^\top\Big)
 ```
 
-and the map is $`T = \nabla\varphi`$, plus a constant shift that matches the target's mean. Every term is convex ($`\alpha_r \ge 0`$, $`k_r > 0`$, $`Q \succeq 0`$), so by Brenier's theorem **T is the optimal map from μ to T♯μ for any weights**. Training only has to make T♯μ match ν.
+and the map is $`T = \nabla\varphi`$, plus a constant shift that matches the target's mean. Every term is convex ($`\alpha_r \ge 0`$, $`k_r > 0`$, $`Q \succeq 0`$), so by Brenier's theorem T is the optimal map from μ to T♯μ for any weights. Training only has to make T♯μ match ν.
 
 | Stage | What it does | Builds on |
 |---|---|---|
@@ -129,9 +129,9 @@ and the map is $`T = \nabla\varphi`$, plus a constant shift that matches the tar
 | 5. Hyper-ICNN head | Each token emits one convex ridge (direction, amplitude, steepness, offset) and a curvature correction $`\lambda_r`$. The quadratic part is projected onto the PSD cone. | Amos et al. 2017; Makkuva et al. 2020; Bunne et al. 2022 |
 | 6. Amortisation | One network serves a whole family of problems; each new problem costs one forward pass. | Amos et al. 2023 (Meta OT) |
 
-**Neural-operator property.** The inputs are empirical measures of any size and the output is a function on $`\mathbb{R}^d`$. Empirical quantiles converge as n → ∞, so the predictions converge too, which is the discretisation-invariance criterion of Kovachki et al. (2023).
+The inputs are empirical measures of any size and the output is a function on $`\mathbb{R}^d`$. Empirical quantiles converge as n → ∞, so the predictions converge too, which is the discretisation-invariance criterion of Kovachki et al. (2023).
 
-**Verified numerically** (`check_properties.py`, 16 test problems):
+Verified numerically (`check_properties.py`, 16 test problems):
 
 | Check | Result |
 |---|---|
@@ -150,7 +150,7 @@ No OT solver is used for training or for ground truth. Following Korotin et al. 
 2. Define the target as $`\nu = (\nabla\varphi^\star)_\sharp\,\mu`$.
 3. By Brenier's theorem, $`\nabla\varphi^\star`$ is then the exact OT map from μ to ν.
 
-The operator only ever sees **independent, unpaired** samples of μ and ν.
+The operator only ever sees independent, unpaired samples of μ and ν.
 
 | Family | True map $`\nabla\varphi^\star`$ | Used for |
 |---|---|---|
@@ -165,29 +165,24 @@ Sources are Gaussian (75%) or 4-component Gaussian mixtures (25%), with random m
 
 ## Design notes
 
-Three experiments shaped the architecture.
+What I actually got out of this.
 
-1. **Discrete solvers give poor maps in high dimension.** Sinkhorn and EMD build their maps out of the given target samples. In 64-D with a few hundred samples those points are far apart, so the maps are crude, and exact EMD scores worse than predicting the mean. A faster Sinkhorn would only give bad answers faster, so the operator outputs a structured map instead.
-2. **Learning needs shared structure.** If the non-linearity points in a random direction in each problem, it is invisible from ~500 unpaired samples: FastICA projection pursuit found it no better than chance, even at n = 2,048. The operator helps when a family of problems shares a subspace (the *spiked transport model*, Niles-Weed & Rigollet 2022), and it learns that subspace from training problems.
-3. **The Gaussian map must be corrected, not just added to.** An oracle given the true ridge directions only improved from 0.137 to 0.121 by adding ridges. Also letting the quadratic part bend along those directions reached 0.024. That is why each token emits a curvature correction $`\lambda_r`$.
-
-**Dead ends:**
-- **A Perceiver encoder over raw samples.** The ridge amplitudes collapsed to zero: with random initial directions every ridge hurts, so gradient descent switched them off before the directions could learn.
-- **Ridges without the curvature term.** Even with the sliced encoder, the error never moved from the Gaussian map's 0.137.
+1. Discrete solvers give poor maps in high dimensions; Sinkhorn and EMD build their maps out of the given target samples. In 64-D with a few hundred samples those points are far apart, so the maps are crude, and exact EMD scores worse than predicting the mean. A faster Sinkhorn would only give bad answers faster, so the operator outputs a structured map instead.
+2. If the non-linearity points in a random direction in each problem, it is invisible from ~500 unpaired samples: FastICA projection pursuit found it no better than chance, even at n = 2,048. The operator helps when a family of problems shares a subspace (the *spiked transport model*, Niles-Weed & Rigollet 2022), and it learns that subspace from training problems.
+3. The Gaussian map must be corrected and not just added to. An oracle given the true ridge directions only improved from 0.137 to 0.121 by adding ridges. Also letting the quadratic part bend along those directions reached 0.024. That is why each token emits a curvature correction $`\lambda_r`$.
 
 ---
 
 ## Limitations and next steps
 
-- **Synthetic families only.** The next step is real families of related OT problems, such as single-cell perturbation responses, embedding domain shifts or return distributions.
-- **No ground-truth maps on real data.** Replace the supervised loss with a Sinkhorn divergence between T♯μ and ν. Because T is convex by construction, matching the pushforward is enough for optimality. The Monge gap (Uscidda & Cuturi 2023) is an optional regulariser.
-- **Specialisation.** The learned directions encode one family's subspace: a new family needs retraining, and with no shared structure the operator is slightly worse than the Gaussian map.
-- **Ridge-only residual.** A deeper conditional ICNN would capture maps that are not sums of ridges.
-- **CPU only so far.** On a GPU, d and n can go well beyond 64 and 4,096.
+- It only looks at synthetic families; the next step is real families of related OT problems, such as single-cell perturbation responses, embedding domain shifts or return distributions.
+- There's no ground-truth maps on real data. Replace the supervised loss with a Sinkhorn divergence between T♯μ and ν. Because T is convex by construction, matching the pushforward is enough for optimality. The Monge gap (Uscidda & Cuturi 2023) is an optional regulariser.
+- The Residual is ridge only. A deeper conditional ICNN would capture maps that are not sums of ridges.
+- Only using CPU right now. On a GPU, d and n can go well beyond 64 and 4,096.
 
 ---
 
-## Repository layout
+## Repo layout
 
 ```
 model.py                  SlicedBrenierOperator: Bures layer, sliced encoder, hyper-ICNN head
