@@ -30,7 +30,7 @@ def emd_map(x,y):
 
     def T(xq):
         idx = torch.cdist(xq,x).argmin(-1)
-        return torch.gather(tgt, 1, idx.unsqueeze(-1).unsqueeze(-1).expand(-1,-1,tgt.shape[-1]))
+        return torch.gather(tgt, 1, idx.unsqueeze(-1).expand(-1,-1,tgt.shape[-1]))
     return T
 
 

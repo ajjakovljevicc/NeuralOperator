@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 
 SURFACE, INK, INK2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 COLORS = {"sbno": "#2a78d6", "plugin": "#eb6834", "sinkhorn": "#4aaf1b", "emd": "#eda100"}
-LABELS = {"sbno": "Neural operator (ours)", "plugin": "Gaussian plug-in",
+LABELS = {"sbno": "Neural operator (mine)", "plugin": "Gaussian plug-in",
           "sinkhorn": "Sinkhorn entropic map", "emd": "Exact EMD + 1-NN"}
 MARKERS = {"sbno": "o", "plugin": "s", "sinkhorn": "D", "emd": "^"}
 

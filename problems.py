@@ -8,7 +8,7 @@ def random_orth(B,d,gen):
 
 def random_spd(B,d,gen,lo,hi):
     Q = random_orth(B,d,gen)
-    lam = torch.exp(torch.empty(B,d).uniform_(lo,hi, generator=gen))
+    lam = torch.exp(torch.empty(B, d).uniform_(math.log(lo), math.log(hi), generator=gen))
     S = (Q * lam.unsqueeze(-2)) @ Q.transpose(-1, -2)
     R = (Q * lam.sqrt().unsqueeze(-2)) @ Q.transpose(-1, -2)
     return S, R
