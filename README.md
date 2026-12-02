@@ -225,7 +225,3 @@ requirements.txt          torch, pot, numpy, matplotlib
 - Amos, Cohen, Luise & Redko (2023). Meta optimal transport. *ICML*.
 - Uscidda & Cuturi (2023). The Monge gap: a regularizer to learn all transport maps. *ICML*.
 - Truong & Nguyen (2026). Amortized optimal transport from sliced potentials. arXiv:2604.15114.
-
-## Acknowledgments
-
-Built with [Claude](https://claude.ai) (Anthropic) as a coding partner.
