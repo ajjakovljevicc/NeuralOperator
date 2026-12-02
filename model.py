@@ -1,5 +1,6 @@
 import math 
-import torch.nn as nn 
+import torch
+import torch.nn as nn
 import torch.nn.functional as F 
 
 from opt_transp_util import ledoit_wolf, gaussian_ot_matrix

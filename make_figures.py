@@ -45,7 +45,7 @@ ax.set_ylim(-0.6, len(fams) - 0.4)
 ax.set_xscale("log")
 ax.set_xlim(left=0.02)
 ax.set_yticks(range(len(fams)), fams)
-ax.set_xlabel("Map error vs exact Brenier map  (NMSE, log scale, lower is better)")
+ax.set_xlabel("Map error vs exact Brenier map  (NMSE, log scale")
 ax.set_title(f"Out-of-sample map error, d = {res['d']}, n = m = {res['n']} samples",
              loc="left", fontsize=11, color=INK)
 handles, labels = ax.get_legend_handles_labels()

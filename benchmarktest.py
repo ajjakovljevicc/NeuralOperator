@@ -1,4 +1,4 @@
-import argsparse
+import argparse
 import json
 import statistics
 import time
@@ -7,7 +7,7 @@ import numpy as np
 import ot 
 import torch 
 
-from model import SlideBrenierOperator
+from model import SlicedBrenierOperator
 from opt_transp_util import entropic_map, gaussian_plugin_map, sinkhorn, sq_cost
 from problems import Problems, family_subspace, nmse, normalize 
 
@@ -35,7 +35,7 @@ def emd_map(x,y):
 
 
 def evaluate(method, P, x, y, xq, Tq, yref, eps=None):
-    """NMSE per problem; large problems are processed in chunks to bound memory."""
+    #NMSE per problem
     chunk = max(1, (1 << 24) // (x.shape[1] * y.shape[1]))
     if x.shape[0] > chunk:
         return torch.cat([evaluate(method, P, x[i:i + chunk], y[i:i + chunk], xq[i:i + chunk],
