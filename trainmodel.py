@@ -10,7 +10,7 @@ import torch
 
 from model import SlicedBrenierOperator
 from problems import Problems, family_subspace, nmse
-from ot_utils import gaussian_plugin_map
+from opt_transp_util import gaussian_plugin_map
 
 
 def make_batch(B, d, U, gen, rng, n_choices=(256, 512), n_query=256):
