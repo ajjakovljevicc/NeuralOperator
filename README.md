@@ -98,7 +98,7 @@ Speed: Wall time from raw samples to map values at 1,024 query points (CPU, 2 th
 
 ---
 
-## How it works 
+## Meat and potatoes
 
 In a normalised frame (both clouds centred and divided by one common scale), the network outputs a convex potential
 
