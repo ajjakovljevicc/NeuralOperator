@@ -15,18 +15,6 @@ On held-out 64-dimensional problems, scored against exact ground-truth maps:
 
 ---
 
-## Contents
-
-- [Quick start](#quick-start)
-- [Results](#results)
-- [How it works](#how-it-works)
-- [Benchmark with exact answers](#benchmark-with-exact-answers)
-- [Design notes](#design-notes)
-- [Limitations and next steps](#limitations-and-next-steps)
-- [Repo layout](#repository-layout)
-- [References](#references)
-
----
 
 ## Quick start
 
@@ -110,7 +98,7 @@ Speed: Wall time from raw samples to map values at 1,024 query points (CPU, 2 th
 
 ---
 
-## Meat & potatoes 
+## How it works 
 
 In a normalised frame (both clouds centred and divided by one common scale), the network outputs a convex potential
 
